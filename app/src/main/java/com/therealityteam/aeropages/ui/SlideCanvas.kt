@@ -335,15 +335,22 @@ internal fun SlideCanvas(editor: SlideEditor, modifier: Modifier, showGridlines:
                         defaults = editor.presentation.bodyTextOn(slide), onFocus = { editor.selectShape(null) })
                 }
             }
-            if (titleFrame != null) PlaceholderView(editor, slide.title, titleFrame, stringResource(R.string.placeholder_add_title), editor.presentation.titleTextOn(slide), slideW, slideH, title = true)
-            if (bodyFrame != null && !slide.contentTaken) PlaceholderView(editor, slide.body, bodyFrame, stringResource(if (slide.layout == SlideLayout.TITLE) R.string.placeholder_add_subtitle else R.string.placeholder_add_text),
-                editor.presentation.bodyTextOn(slide), slideW, slideH, title = false)
-            // Pictures: above the placeholders, below the free shapes (spTree order).
-            slide.images.forEach { img -> if (!img.hidden) PictureView(editor, img, slideW, slideH) }
-            // Free shapes / text boxes, positioned over the slide.
-            slide.shapes.forEach { sh -> if (!sh.hidden) ShapeView(editor, sh, slideW, slideH) }
-            slide.tables.forEach { tb -> if (!tb.hidden) TableView(editor, tb, slideW, slideH, editable = true) }
-            slide.charts.forEach { ch -> if (!ch.hidden) ChartView(editor, ch, slideW, slideH, editable = true, background = editor.presentation.backgroundOf(slide)) }
+            val layers = remember(slide, editor.revision) { slide.drawingOrder() }
+            for (layer in layers) androidx.compose.runtime.key(layer) {
+                when (layer) {
+                    slide.title -> if (titleFrame != null) PlaceholderView(editor, slide.title, titleFrame,
+                        stringResource(R.string.placeholder_add_title), editor.presentation.titleTextOn(slide), slideW, slideH, title = true)
+                    slide.body -> if (bodyFrame != null && !slide.contentTaken) PlaceholderView(editor, slide.body, bodyFrame,
+                        stringResource(if (slide.layout == SlideLayout.TITLE) R.string.placeholder_add_subtitle else R.string.placeholder_add_text),
+                        editor.presentation.bodyTextOn(slide), slideW, slideH, title = false)
+                    is SlideImage -> if (!layer.hidden) PictureView(editor, layer, slideW, slideH)
+                    is SlideShape -> if (!layer.hidden) ShapeView(editor, layer, slideW, slideH)
+                    is com.therealityteam.aeropages.model.SlideTable -> if (!layer.hidden) TableView(editor, layer, slideW, slideH, editable = true)
+                    is com.therealityteam.aeropages.model.SlideChart -> if (!layer.hidden) ChartView(editor, layer, slideW, slideH,
+                        editable = true, background = editor.presentation.backgroundOf(slide))
+                }
+                Unit
+            }
             GuideOverlay(editor)
             if (animTags) AnimTags(slide, slideW, slideH)
             SlideFooter(editor.presentation, slide, editor.current + 1)
@@ -1507,7 +1514,7 @@ private class ChartDraw(
 /** A slide picture: the part its crop leaves, stretched to the frame as PowerPoint does (`a:stretch`). */
 @androidx.compose.runtime.NonSkippableComposable
 @Composable
-internal fun SlideImageView(img: SlideImage, modifier: Modifier, badge: Boolean = true) {
+internal fun SlideImageView(img: SlideImage, modifier: Modifier, badge: Boolean = true, decorate: Boolean = true) {
     val bmp: ImageBitmap? = rememberDecodedImage(img.data)
     if (bmp != null) {
         // Decoding may downsample: the crop is a fraction of whatever size the bitmap came out.
@@ -1526,7 +1533,9 @@ internal fun SlideImageView(img: SlideImage, modifier: Modifier, badge: Boolean 
             }
             // Mirrored as it is flipped (the caller turns it).
             Image(painter = painter, contentDescription = null, contentScale = ContentScale.FillBounds,
-                modifier = Modifier.matchParentSize().graphicsLayer(scaleX = if (img.flipH) -1f else 1f, scaleY = if (img.flipV) -1f else 1f))
+                modifier = Modifier.matchParentSize()
+                    .then(if (decorate) Modifier.slidePictureStyle(img.pictureStyle) else Modifier)
+                    .graphicsLayer(scaleX = if (img.flipH) -1f else 1f, scaleY = if (img.flipV) -1f else 1f))
             if (badge) img.media?.let { m ->
                 val audio = m.kind == com.therealityteam.aeropages.model.SlideMedia.Kind.AUDIO
                 MediaBadge(if (audio) MediaGlyph.SPEAKER else MediaGlyph.PLAY,
