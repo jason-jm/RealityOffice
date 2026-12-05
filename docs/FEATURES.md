@@ -1116,8 +1116,8 @@ slide, Add Animation, One by One; pptx reads and writes the main sequence of cli
 build list, ODP the page's `anim:par` timing root with Impress's preset names and SMIL behaviours, so
 PowerPoint and LibreOffice play them, and the show plays them step by step; the Animations tab draws
 each effect as a little star in its class's colour, its Effect Options as arrows, and the timing as
-compact Start / Duration / Delay rows with Move Earlier / Later beside them), twelve slide transitions —
-Fade, Push, Zoom, Cover, Uncover, Wipe, Split, Dissolve, Cut, Wheel, Random Bars, Shape — each drawn as a
+compact Start / Duration / Delay rows with Move Earlier / Later beside them), thirteen slide transitions —
+Fade, Push, Zoom, Cover, Uncover, Wipe, Split, Dissolve, Cut, Wheel, Random Bars, Shape and Morph — each drawn as a
 little scene in the Transitions tab, with PowerPoint's Effect Options (from which side; split out or in,
 horizontal or vertical; zoom and shape in or out), a duration of 0.5, 0.75 or 1 s, advance after so many
 seconds, and Apply To All (transition, options and timing, one undo step); the show plays them as they
