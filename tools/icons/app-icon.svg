@@ -3,7 +3,7 @@
   Reality Office uses an R in the colours of Pages, Slides and Sheets.
   The mark fits the adaptive icon's safe circle. Drawn in a 1024 box, rendered at 1424 × 1424 to
   app/src/main/res/drawable-nodpi/ic_launcher_foreground.png by tools/icons/make-app-icon.sh. The same geometry is in
-  ui/AeroDesk.kt (the home screen's mark) and res/drawable/ic_launcher_monochrome.xml.
+  the original home screen mark in ui/AeroDesk.kt.
 -->
 <svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
   <defs>

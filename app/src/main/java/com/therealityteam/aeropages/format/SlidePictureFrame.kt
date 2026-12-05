@@ -8,6 +8,8 @@ import android.graphics.PorterDuff
 import android.graphics.PorterDuffXfermode
 import android.graphics.RectF
 import android.graphics.Shader
+import androidx.core.graphics.withClip
+import androidx.core.graphics.withTranslation
 import com.therealityteam.aeropages.model.SlidePictureStyle
 
 /** Draws the same picture frame around a bitmap, a video surface, or a PDF image. */
@@ -53,11 +55,10 @@ internal class SlidePictureFrame(
         val area = reflectedBounds
         if (effect != null && area != null && fade != null) {
             val layer = canvas.saveLayer(area, null)
-            val transform = canvas.save()
-            canvas.translate(0f, area.top + bounds.bottom * effect.scale)
-            canvas.scale(1f, -effect.scale)
-            drawPicture(canvas, content)
-            canvas.restoreToCount(transform)
+            canvas.withTranslation(y = area.top + bounds.bottom * effect.scale) {
+                scale(1f, -effect.scale)
+                drawPicture(this, content)
+            }
             canvas.drawRect(area, fade)
             canvas.restoreToCount(layer)
         }
@@ -65,13 +66,7 @@ internal class SlidePictureFrame(
     }
 
     private fun drawPicture(canvas: Canvas, content: () -> Unit) {
-        if (clip == null) content()
-        else {
-            val mask = canvas.save()
-            canvas.clipPath(clip)
-            content()
-            canvas.restoreToCount(mask)
-        }
+        if (clip == null) content() else canvas.withClip(clip) { content() }
         if (outline != null && outlineBounds != null) {
             canvas.drawRoundRect(outlineBounds, outlineRadius, outlineRadius, outline)
         }
